@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.svg" width="96" alt="Xora logo"></p>
+
 # Xora
 
 A fast file explorer for Windows 11, built with Tauri 2, React, TypeScript, Tailwind CSS and Rust.
@@ -9,6 +11,8 @@ A fast file explorer for Windows 11, built with Tauri 2, React, TypeScript, Tail
 - Files that run code ask before opening; system folders are protected
 
 ## Install
+
+Already have Xora? Press **Check for updates**, then **Install**.
 
 Download `Xora_..._x64-setup.exe` from the [latest release](https://github.com/spac3d3v/Xora/releases/latest). The installer is not signed by a known publisher, so Windows may warn you.
 
@@ -27,4 +31,4 @@ npm run app:build
 
 `npm test` runs the interface tests and `npm run test:rust` the file rules. Every push to `main` is built and checked on Windows. A release is published when the version is new and the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets are set.
 
-Xora started inside [CTRL](https://github.com/spac3d3v/CTRL).
+Made by [Space](https://github.com/spac3d3v). Xora started inside [CTRL](https://github.com/spac3d3v/CTRL).
