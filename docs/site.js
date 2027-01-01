@@ -26,3 +26,9 @@ command.addEventListener('click', async () => {
   }
   setTimeout(() => { state.textContent = 'Copy' }, 2000)
 })
+
+// If the developer picture cannot load, leave it out.
+const avatar = document.querySelector('.dev img')
+const drop = () => avatar.remove()
+if (avatar.complete && !avatar.naturalWidth) drop()
+else avatar.addEventListener('error', drop)
