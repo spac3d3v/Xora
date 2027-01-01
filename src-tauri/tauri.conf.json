@@ -14,6 +14,7 @@
       {
         "label": "main",
         "title": "Xora",
+        "url": "app.html",
         "width": 1180,
         "height": 760,
         "minWidth": 760,
