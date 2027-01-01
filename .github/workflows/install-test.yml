@@ -1,0 +1,24 @@
+# Runs the terminal install command's script on a real Windows machine.
+name: Install script
+
+on:
+  push:
+    branches: [main]
+    paths: ['install.ps1', '.github/workflows/install-test.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install and check Xora starts
+        shell: powershell
+        run: |
+          Get-Content .\install.ps1 -Raw | Invoke-Expression
+          Start-Sleep 10
+          if (-not (Get-Process xora -ErrorAction SilentlyContinue)) { throw 'Xora is not running' }
+          'Installed and running.'

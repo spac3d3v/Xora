@@ -3,126 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="author" content="Space">
 <title>Xora, a file explorer for Windows 11</title>
 <meta name="description" content="Tabs, split view and Space to preview. A free file explorer for Windows 11.">
-<style>
-  @font-face { font-family:"Bricolage Grotesque"; font-weight:800; font-display:swap; src:url(fonts/bricolage-grotesque-latin-800-normal.woff2) format("woff2"); }
-  @font-face { font-family:"IBM Plex Mono"; font-weight:400; font-display:swap; src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2"); }
-  @font-face { font-family:"IBM Plex Mono"; font-weight:600; font-display:swap; src:url(fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2"); }
-  :root { color-scheme:dark; --paper:#0b0b10; --card:#15151e; --ink:#eeeef4; --soft:#9a9aab; --line:#ffffff1f; --folder:#ffc944; --violet:#6d4ae6; --glow:#9b7bff; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--paper); color:var(--ink); font:400 15px/1.6 "IBM Plex Mono", ui-monospace, monospace; }
-  a { color:inherit; }
-  .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
-  header { display:flex; justify-content:space-between; align-items:center; padding:20px 0; border-bottom:2px solid var(--ink); }
-  header b { font:800 22px "Bricolage Grotesque", sans-serif; letter-spacing:.18em; }
-  h1, h2 { font-family:"Bricolage Grotesque", sans-serif; font-weight:800; line-height:.95; letter-spacing:-.03em; margin:0; }
-  h1 { font-size:clamp(52px, 11vw, 144px); padding:64px 0 32px; }
-  h1 mark { background:var(--violet); color:#fff; padding:0 .12em; border-radius:.12em; }
-  h2 { font-size:clamp(32px, 5vw, 56px); margin-bottom:24px; }
-  .lead { display:flex; flex-wrap:wrap; gap:32px; justify-content:space-between; align-items:flex-end; }
-  .lead p { max-width:46ch; margin:0; }
-  .cta { perspective:600px; text-align:center; }
-  .get { display:inline-flex; align-items:center; justify-content:center; gap:14px; position:relative; overflow:hidden; text-decoration:none; font-weight:600; font-size:17px; color:#fff; padding:22px 34px; border-radius:16px; background:linear-gradient(180deg,#8a68ff,#6d4ae6); box-shadow:0 1px 0 #ffffff55 inset, 0 10px 0 #3c239c, 0 22px 34px #6d4ae680; transform:rotateX(14deg); animation:float 3.2s ease-in-out infinite; transition:box-shadow .12s, translate .12s; }
-  .get::after { content:""; position:absolute; top:0; bottom:0; width:40%; left:-60%; background:linear-gradient(100deg,transparent,#ffffff55,transparent); animation:shine 3.2s ease-in-out infinite; }
-  .get svg { width:24px; height:24px; animation:drop 1.2s ease-in-out infinite; }
-  .get:hover { translate:0 -3px; box-shadow:0 1px 0 #ffffff55 inset, 0 13px 0 #3c239c, 0 28px 44px #6d4ae6aa; }
-  .get:active { translate:0 8px; box-shadow:0 1px 0 #ffffff55 inset, 0 2px 0 #3c239c, 0 6px 12px #6d4ae680; }
-  .cta small { display:block; margin-top:26px; color:var(--soft); font-size:12px; }
-  @keyframes float { 50% { transform:rotateX(6deg) translateY(-7px); } }
-  @keyframes shine { 55%,100% { left:130%; } }
-  @keyframes drop { 50% { transform:translateY(4px); } }
-  figure { margin:64px 0 0; }
-  figure img { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:12px; box-shadow:0 30px 80px #6d4ae640; }
-  figcaption { font-size:12px; color:var(--soft); margin-top:28px; }
-  section { padding-top:112px; }
-  .files { border-top:2px solid var(--ink); }
-  .file { display:grid; grid-template-columns:28px 210px 1fr 70px; gap:16px; align-items:center; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--line); padding:14px 8px; font:inherit; color:inherit; cursor:pointer; }
-  .file:hover { background:#ffffff0d; }
-  .file[aria-pressed="true"] { background:#6d4ae655; }
-  .file i { width:22px; height:17px; background:var(--folder); border-radius:3px; position:relative; }
-  .file i::before { content:""; position:absolute; left:-2px; top:-6px; width:10px; height:5px; background:#d9920f; border-radius:2px 2px 0 0; }
-  .file strong { font-weight:600; }
-  .file kbd { justify-self:end; }
-  kbd { font:600 12px "IBM Plex Mono", monospace; border:1.5px solid var(--ink); border-bottom-width:4px; border-radius:5px; padding:1px 7px; background:var(--card); }
-  dialog { border:1px solid var(--glow); border-radius:12px; padding:32px; width:min(520px, 90vw); background:var(--card); color:var(--ink); box-shadow:0 30px 80px #000c; }
-  dialog[open] { animation:pop .18s ease-out; }
-  @keyframes pop { from { transform:scale(.92); opacity:0; } }
-  dialog::backdrop { background:#000a; }
-  dialog h3 { font:800 34px/1 "Bricolage Grotesque", sans-serif; margin:0 0 12px; }
-  .truth { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:40px; }
-  .truth div { border-top:2px solid var(--ink); padding-top:16px; }
-  footer { margin-top:112px; border-top:2px solid var(--ink); padding:24px 0 48px; display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between; font-size:13px; }
-  @media (max-width:700px) { h1 { padding-top:40px; } .lead, .cta, .get { width:100%; } section { padding-top:72px; } footer { margin-top:72px; } figure { margin-top:48px; } figure img { aspect-ratio:4/3; object-fit:cover; object-position:left top; } .file { grid-template-columns:28px 1fr; } .file span { grid-column:2; } .file kbd { display:none; } }
-  @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
-</style>
+<link rel="preload" href="fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
 </head>
 <body>
-<div class="wrap">
-  <header><b>XORA</b><a href="https://github.com/spac3d3v/Xora">Source on GitHub</a></header>
+<header class="wrap top">
+  <a class="brand" href="./">XORA</a>
+  <nav aria-label="Site">
+    <a href="#features">Features</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/spac3d3v/Xora">GitHub</a>
+  </nav>
+</header>
 
-  <h1>Your files,<br>without the <mark>wading.</mark></h1>
-  <div class="lead">
-    <p>Xora is a file explorer for Windows 11. Tabs, two folders side by side, and a tap of <kbd>Space</kbd> to look inside a file without opening it.</p>
-    <div class="cta">
-      <a class="get" href="https://github.com/spac3d3v/Xora/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Download for Windows 11</a>
-      <small>Free. For Windows PCs, not phones.</small>
+<main class="wrap">
+  <section class="hero">
+    <h1><span class="line"><span>Your files,</span></span><span class="line"><span>without the</span></span><span class="line"><span><mark>wading.</mark></span></span></h1>
+    <div class="hero-foot">
+      <p>Xora is a file explorer for Windows 11. Tabs, two folders side by side, and a tap of <kbd>Space</kbd> to look inside a file without opening it.</p>
+      <div class="cta">
+        <a class="button" data-download href="https://github.com/spac3d3v/Xora/releases/latest">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>
+          <span>Download for Windows 11</span>
+        </a>
+        <p class="note" data-note aria-live="polite">Free. For Windows PCs, not phones.</p>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <figure>
-    <img src="xora.png" width="2360" height="1400" alt="Xora showing a Downloads folder grouped by date, with a details panel for the selected picture">
+  <figure class="shot">
+    <div class="tilt"><img src="xora.png" width="2360" height="1400" alt="Xora showing a Downloads folder grouped by date, with a details panel for the selected picture"></div>
     <figcaption>The real app, filled with example files.</figcaption>
   </figure>
 
-  <section aria-labelledby="try">
-    <h2 id="try">Pick one. Press Space.</h2>
-    <p>On a phone, just tap one.</p>
-    <div class="files" id="files">
-      <button class="file" aria-pressed="true"><i></i><strong>Preview</strong><span>Look at pictures, video, music and text without opening anything.</span><kbd>Space</kbd></button>
-      <button class="file" aria-pressed="false"><i></i><strong>Tabs</strong><span>Keep several folders open in one window.</span><kbd>Ctrl T</kbd></button>
-      <button class="file" aria-pressed="false"><i></i><strong>Split view</strong><span>Two folders next to each other. Drag files across.</span><kbd>Drag</kbd></button>
-      <button class="file" aria-pressed="false"><i></i><strong>Search</strong><span>Type to filter this folder. Press Enter to look inside the folders too.</span><kbd>Enter</kbd></button>
-      <button class="file" aria-pressed="false"><i></i><strong>Date groups</strong><span>Downloads is sorted into Today, Yesterday and older.</span><kbd>Sort</kbd></button>
-      <button class="file" aria-pressed="false"><i></i><strong>Zip</strong><span>Compress and extract from the right-click menu.</span><kbd>Right</kbd></button>
+  <section id="features" data-reveal>
+    <h2>Pick one. Press Space.</h2>
+    <p class="sub">Arrow keys move. On a phone, just tap.</p>
+    <div class="files">
+      <button class="file" type="button" aria-pressed="true"><i></i><strong>Preview</strong><span>Look at pictures, video, music and text without opening anything.</span><kbd>Space</kbd></button>
+      <button class="file" type="button" aria-pressed="false"><i></i><strong>Tabs</strong><span>Keep several folders open in one window.</span><kbd>Ctrl T</kbd></button>
+      <button class="file" type="button" aria-pressed="false"><i></i><strong>Split view</strong><span>Two folders next to each other. Drag files across.</span><kbd>Drag</kbd></button>
+      <button class="file" type="button" aria-pressed="false"><i></i><strong>Search</strong><span>Type to filter this folder. Press Enter to look inside the folders too.</span><kbd>Enter</kbd></button>
+      <button class="file" type="button" aria-pressed="false"><i></i><strong>Date groups</strong><span>Downloads is sorted into Today, Yesterday and older.</span><kbd>Sort</kbd></button>
+      <button class="file" type="button" aria-pressed="false"><i></i><strong>Zip</strong><span>Compress and extract from the right-click menu.</span><kbd>Right</kbd></button>
     </div>
   </section>
 
-  <section class="truth" aria-label="Before you install">
-    <div><h2>Careful with your stuff.</h2><p>Deleting sends files to the Recycle Bin and asks first. Programs and scripts ask before they run. System folders are protected.</p></div>
-    <div><h2>Windows may warn you.</h2><p>The installer is not signed by a known publisher yet, so Windows can show a warning or block it. Only download it from this project's releases page.</p></div>
+  <section id="install" data-reveal>
+    <h2>Install from a terminal.</h2>
+    <p class="sub">One line downloads the latest release, checks it against GitHub's fingerprint and installs it for your account.</p>
+    <div class="terminal">
+      <div class="tabs" role="group" aria-label="Choose your terminal">
+        <button type="button" aria-pressed="true" data-shell="ps">PowerShell</button>
+        <button type="button" aria-pressed="false" data-shell="cmd">Command Prompt</button>
+        <button type="button" class="copy">Copy</button>
+      </div>
+      <pre tabindex="0"><code data-command="ps">irm https://raw.githubusercontent.com/spac3d3v/Xora/main/install.ps1 | iex</code><code data-command="cmd" hidden>powershell -NoProfile -Command "irm https://raw.githubusercontent.com/spac3d3v/Xora/main/install.ps1 | iex"</code></pre>
+    </div>
+    <p class="fine">Read <a href="https://github.com/spac3d3v/Xora/blob/main/install.ps1">the script</a> before you run it. A terminal download usually skips the “Windows protected your PC” prompt, because Windows only shows it for files marked as coming from a browser. It does not turn off any protection, and Smart App Control can still block the app.</p>
   </section>
 
-  <footer><span>Xora. Free, for Windows 11.</span><a href="https://github.com/spac3d3v/Xora/issues">Report a problem</a></footer>
-</div>
+  <section class="truth" data-reveal>
+    <div><h2>Careful with your stuff.</h2><p>Deleting sends files to the Recycle Bin and asks first. Programs and scripts ask before they run. System folders are protected.</p></div>
+    <div><h2>Windows may warn you.</h2><p>The installer is not signed by a known publisher yet, so Windows can show a warning or block it. Only download it from this project's releases.</p></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Xora, made by <a href="https://github.com/spac3d3v">Space</a>.</span>
+  <a href="https://github.com/spac3d3v/Xora/issues">Report a problem</a>
+</footer>
 
 <dialog id="peek" aria-labelledby="peek-name">
   <h3 id="peek-name"></h3>
   <p id="peek-text"></p>
   <p><kbd>Space</kbd> or <kbd>Esc</kbd> to close</p>
 </dialog>
-
-<script>
-  const rows = [...document.querySelectorAll('.file')], peek = document.getElementById('peek')
-  let at = 0
-  const pick = n => { at = (n + rows.length) % rows.length; rows.forEach((r, i) => r.setAttribute('aria-pressed', i === at)) }
-  const open = () => {
-    document.getElementById('peek-name').textContent = rows[at].querySelector('strong').textContent
-    document.getElementById('peek-text').textContent = rows[at].querySelector('span').textContent
-    peek.showModal()
-  }
-  rows.forEach((r, i) => {
-    r.addEventListener('click', e => { pick(i); if (matchMedia('(pointer: coarse)').matches) open(); else if (e.detail) r.focus() })
-    r.addEventListener('dblclick', open)
-    r.addEventListener('keydown', e => {
-      if (e.key === ' ') { e.preventDefault(); pick(i); open() }
-      const step = { ArrowDown: 1, ArrowUp: -1 }[e.key]
-      if (step) { e.preventDefault(); pick(i + step); rows[at].focus() }
-    })
-    r.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault() })
-  })
-  peek.addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); peek.close() } })
-  peek.addEventListener('click', () => peek.close())
-</script>
 </body>
 </html>

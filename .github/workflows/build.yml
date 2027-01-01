@@ -5,7 +5,7 @@ name: Build and release
 on:
   push:
     branches: [main]
-    paths-ignore: ['docs/**']
+    paths-ignore: ['docs/**', 'index.html', 'install.ps1', 'README.md', '.github/workflows/install-test.yml']
   workflow_dispatch:
 
 permissions:
