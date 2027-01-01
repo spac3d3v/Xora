@@ -5,84 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="author" content="Space">
-<title>Xora, a file explorer for Windows 11</title>
-<meta name="description" content="Tabs, split view and Space to preview. A free file explorer for Windows 11.">
-<link rel="preload" href="fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<title>Download Xora for Windows 11</title>
+<meta name="description" content="A fast, free file explorer for Windows 11.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script src="site.js" defer></script>
 </head>
 <body>
-<header class="wrap top">
-  <a class="brand" href="./">XORA</a>
-  <nav aria-label="Site">
-    <a href="#features">Features</a>
-    <a href="#install">Install</a>
-    <a href="https://github.com/spac3d3v/Xora">GitHub</a>
-  </nav>
-</header>
+<main>
+  <img class="logo" src="logo.svg" width="112" height="112" alt="">
+  <h1>Xora</h1>
+  <p class="tag">A fast file explorer for Windows 11.</p>
 
-<main class="wrap">
-  <section class="hero">
-    <h1><span class="line"><span>Your files,</span></span><span class="line"><span>without the</span></span><span class="line"><span><mark>wading.</mark></span></span></h1>
-    <div class="hero-foot">
-      <p>Xora is a file explorer for Windows 11. Tabs, two folders side by side, and a tap of <kbd>Space</kbd> to look inside a file without opening it.</p>
-      <div class="cta">
-        <a class="button" data-download href="https://github.com/spac3d3v/Xora/releases/latest">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>
-          <span>Download for Windows 11</span>
-        </a>
-        <p class="note" data-note aria-live="polite">Free. For Windows PCs, not phones.</p>
-      </div>
-    </div>
-  </section>
+  <a class="button" data-download href="https://github.com/spac3d3v/Xora/releases/latest">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>
+    Download for Windows
+  </a>
+  <p class="note" data-note aria-live="polite">Free. Windows 11 PCs.</p>
 
-  <figure class="shot">
-    <div class="tilt"><img src="xora.png" width="2360" height="1400" alt="Xora showing a Downloads folder grouped by date, with a details panel for the selected picture"></div>
-    <figcaption>The real app, filled with example files.</figcaption>
-  </figure>
+  <ul aria-label="Features">
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Space to preview</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5h7l2 4h9v10H3Z"/></svg>Tabs</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>Split view</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search</li>
+  </ul>
 
-  <section id="features" data-reveal>
-    <h2>Pick one. Press Space.</h2>
-    <p class="sub">Arrow keys move. On a phone, just tap.</p>
-    <div class="files">
-      <button class="file" type="button" aria-pressed="true"><i></i><strong>Preview</strong><span>Look at pictures, video, music and text without opening anything.</span><kbd>Space</kbd></button>
-      <button class="file" type="button" aria-pressed="false"><i></i><strong>Tabs</strong><span>Keep several folders open in one window.</span><kbd>Ctrl T</kbd></button>
-      <button class="file" type="button" aria-pressed="false"><i></i><strong>Split view</strong><span>Two folders next to each other. Drag files across.</span><kbd>Drag</kbd></button>
-      <button class="file" type="button" aria-pressed="false"><i></i><strong>Search</strong><span>Type to filter this folder. Press Enter to look inside the folders too.</span><kbd>Enter</kbd></button>
-      <button class="file" type="button" aria-pressed="false"><i></i><strong>Date groups</strong><span>Downloads is sorted into Today, Yesterday and older.</span><kbd>Sort</kbd></button>
-      <button class="file" type="button" aria-pressed="false"><i></i><strong>Zip</strong><span>Compress and extract from the right-click menu.</span><kbd>Right</kbd></button>
-    </div>
-  </section>
-
-  <section id="install" data-reveal>
-    <h2>Install from a terminal.</h2>
-    <p class="sub">One line downloads the latest release, checks it against GitHub's fingerprint and installs it for your account.</p>
-    <div class="terminal">
-      <div class="tabs" role="group" aria-label="Choose your terminal">
-        <button type="button" aria-pressed="true" data-shell="ps">PowerShell</button>
-        <button type="button" aria-pressed="false" data-shell="cmd">Command Prompt</button>
-        <button type="button" class="copy">Copy</button>
-      </div>
-      <pre tabindex="0"><code data-command="ps">irm https://raw.githubusercontent.com/spac3d3v/Xora/main/install.ps1 | iex</code><code data-command="cmd" hidden>powershell -NoProfile -Command "irm https://raw.githubusercontent.com/spac3d3v/Xora/main/install.ps1 | iex"</code></pre>
-    </div>
-    <p class="fine">Read <a href="https://github.com/spac3d3v/Xora/blob/main/install.ps1">the script</a> before you run it. A terminal download usually skips the “Windows protected your PC” prompt, because Windows only shows it for files marked as coming from a browser. It does not turn off any protection, and Smart App Control can still block the app.</p>
-  </section>
-
-  <section class="truth" data-reveal>
-    <div><h2>Careful with your stuff.</h2><p>Deleting sends files to the Recycle Bin and asks first. Programs and scripts ask before they run. System folders are protected.</p></div>
-    <div><h2>Windows may warn you.</h2><p>The installer is not signed by a known publisher yet, so Windows can show a warning or block it. Only download it from this project's releases.</p></div>
-  </section>
+  <button class="command" type="button" aria-label="Copy the PowerShell install command">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg>
+    <code>irm https://raw.githubusercontent.com/spac3d3v/Xora/main/install.ps1 | iex</code>
+    <span data-copied aria-live="polite">Copy</span>
+  </button>
 </main>
-
-<footer class="wrap">
-  <span>Xora, made by <a href="https://github.com/spac3d3v">Space</a>.</span>
-  <a href="https://github.com/spac3d3v/Xora/issues">Report a problem</a>
+<footer>
+  <p>Not signed by a known publisher yet, so Windows may warn you or block it.</p>
+  <p>Made by Space · <a href="https://github.com/spac3d3v/Xora">GitHub</a> · <a href="https://github.com/spac3d3v/Xora/issues">Report a problem</a></p>
 </footer>
-
-<dialog id="peek" aria-labelledby="peek-name">
-  <h3 id="peek-name"></h3>
-  <p id="peek-text"></p>
-  <p><kbd>Space</kbd> or <kbd>Esc</kbd> to close</p>
-</dialog>
 </body>
 </html>
