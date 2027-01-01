@@ -1,0 +1,83 @@
+# Every push to main is tested and built on real Windows. A release is published when the
+# version number is new and the update signing key has been added as a repository secret.
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      HAS_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: cargo test --manifest-path src-tauri/Cargo.toml -p xora-core
+
+      - name: Build without update signing
+        run: npm run tauri build -- --config src-tauri/unsigned.conf.json
+
+      - name: Self-check and start
+        shell: pwsh
+        run: |
+          $report = Join-Path $env:RUNNER_TEMP 'selftest.txt'
+          $p = Start-Process src-tauri/target/release/xora.exe -ArgumentList '--selftest', "`"$report`"" -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'Self-check timed out' }
+          Get-Content $report
+          if ($p.ExitCode -ne 0) { throw 'Self-check failed' }
+          $p = Start-Process src-tauri/target/release/xora.exe -PassThru
+          Start-Sleep 15
+          if ($p.HasExited) { throw "Xora closed on start with code $($p.ExitCode)" }
+          $p.Kill()
+          'Xora was still running after 15 seconds.'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Xora-installer
+          path: src-tauri/target/release/bundle/nsis/*-setup.exe
+
+      - name: Check whether this version is already released
+        id: release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Get-Content src-tauri/tauri.conf.json | ConvertFrom-Json).version
+          gh release view "v$version" 2>$null | Out-Null
+          $new = $LASTEXITCODE -ne 0
+          "new=$($new.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          if ($env:HAS_KEY -ne 'true') { '::warning::Add the TAURI_SIGNING_PRIVATE_KEY secret to publish releases.' }
+          exit 0
+
+      - name: Publish release
+        if: env.HAS_KEY == 'true' && steps.release.outputs.new == 'true'
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: v__VERSION__
+          releaseName: Xora __VERSION__
+          releaseBody: Xora now has its own home on GitHub. Download Xora_..._x64-setup.exe below.
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: true
