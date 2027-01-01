@@ -15,6 +15,7 @@ A fast file explorer for Windows 11, built with Tauri 2, React, TypeScript, Tail
 Already have Xora? Press **Check for updates**, then **Install**.
 
 Download `Xora_..._x64-setup.exe` from the [latest release](https://github.com/spac3d3v/Xora/releases/latest). The installer is not signed by a known publisher, so Windows may warn you.
+want the site https://spac3d3v.github.io/Xora/docs/
 
 Or from PowerShell:
 
