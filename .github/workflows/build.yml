@@ -78,7 +78,7 @@ jobs:
         with:
           tagName: v__VERSION__
           releaseName: Xora __VERSION__
-          releaseBody: Xora now has its own home on GitHub. Download Xora_..._x64-setup.exe below.
+          releaseBody: Settings, many more keyboard shortcuts, Ctrl+K search, a tidier layout and a fix for cut-off picture previews. Download Xora_..._x64-setup.exe below.
           releaseDraft: false
           prerelease: false
           includeUpdaterJson: true

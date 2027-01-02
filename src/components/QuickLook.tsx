@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { File, Folder } from 'lucide-react'
 import { convertFileSrc } from '@tauri-apps/api/core'
 import { api } from '../lib/api'
-import { mediaKind } from '../lib/files'
+import { iconKey, mediaKind } from '../lib/files'
 import { bytes } from '../lib/format'
 import type { FileItem } from '../lib/types'
-import { Thumb } from './Thumb'
+import { cached, Thumb } from './Thumb'
 import { Button } from './ui'
 
 /** Space preview. Arrows move through the list; Space or Escape closes. */
@@ -37,12 +37,14 @@ export function QuickLook({ item, onMove, onOpen, onClose }: {
 
   const body = text?.path === item.path ? text.body : undefined
   const Icon = item.isDir ? Folder : File
+  // The grid's smaller picture is usually loaded already.
+  const small = item.isDir ? undefined : cached(`128:${iconKey(item)}`) ?? cached(`320:${iconKey(item)}`)
   return (
     <dialog ref={dialog} tabIndex={-1} onCancel={e => { e.preventDefault(); onClose() }}
       onClick={e => { if (e.target === dialog.current) onClose() }}
       onKeyDown={e => {
         const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]
-        if (e.key === ' ') onClose()
+        if (e.key === ' ') { if (!e.repeat) onClose() }
         else if (e.key === 'Enter') onOpen()
         else if (step) onMove(step)
         else return
@@ -61,7 +63,7 @@ export function QuickLook({ item, onMove, onOpen, onClose }: {
           : body
           ? <pre className="h-full overflow-auto p-4 text-xs whitespace-pre-wrap select-text">{body}</pre>
           : <Thumb id={`p:${item.modified}:${item.path}`} load={() => api.thumbnail(item.path, item.modified, 1280)}
-              fallback={<Icon size={96} className="text-muted" />} className="h-full w-full p-4" />}
+              fallback={small ? <img src={small} alt="" className="h-full w-full object-contain" /> : <Icon size={96} className="text-muted" />} className="h-full w-full p-4" />}
       </div>
       <footer className="border-t border-line px-4 py-2 text-xs text-muted">
         {item.isDir ? 'Folder' : bytes(item.size)} · {new Date(item.modified * 1000).toLocaleString()}

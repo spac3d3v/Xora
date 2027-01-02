@@ -7,6 +7,7 @@ A fast file explorer for Windows 11, built with Tauri 2, React, TypeScript, Tail
 - Tabs, split view, address bar and search
 - Home page with your folders and drives
 - Windows icons and picture previews, date groups, large icon and details views, details panel
+- Settings for theme, accent colour and views; Ctrl+K to jump anywhere; F1 lists every shortcut
 - Space to preview; copy, move, rename, zip, unzip and Recycle Bin through the Windows file engine
 - Files that run code ask before opening; system folders are protected
 

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 const cache = new Map<string, string>()
+/** A picture already loaded, to show while a sharper one is read. */
+export const cached = (id: string) => cache.get(id)
 const waiting: (() => void)[] = []
 let running = 0
 
@@ -42,8 +44,8 @@ export function Thumb({ id, load, fallback, className }: { id: string; load: () 
   }, [id])
 
   return (
-    <span ref={box} aria-hidden className={`grid shrink-0 place-items-center overflow-hidden ${className}`}>
-      {url ? <img src={url} alt="" className="max-h-full max-w-full object-contain" /> : fallback}
+    <span ref={box} aria-hidden className={`grid shrink-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden ${className}`}>
+      {url ? <img src={url} alt="" className="max-h-full min-h-0 max-w-full min-w-0 object-contain" /> : fallback}
     </span>
   )
 }

@@ -24,6 +24,8 @@ const when = (seconds: number) => new Date(seconds * 1000).toLocaleString(undefi
 export interface PaneProps {
   path: string
   active: boolean
+  /** The pane that window-wide shortcuts act on. */
+  current: boolean
   onActivate: () => void
   onPath: (path: string) => void
   onNewTab: (path: string) => void
@@ -50,7 +52,7 @@ export function useDrop() {
   })
 }
 
-export function FilePane({ path, active, onActivate, onPath, onNewTab, onFavourite }: PaneProps) {
+export function FilePane({ path, active, current: focused, onActivate, onPath, onNewTab, onFavourite }: PaneProps) {
   const { run, confirm } = useStore()
   const drop = useDrop()
   const version = useFilesVersion()
@@ -63,8 +65,11 @@ export function FilePane({ path, active, onActivate, onPath, onNewTab, onFavouri
   // Downloads is most useful newest first, until the user picks an order.
   const sort: FileSort = chosenSort || (/\\downloads$/i.test(path) ? 'modified' : 'name')
   const [hidden, setHidden] = useStored('ctrl.hidden', false)
-  const [view, setView] = useStored<View>('xora.view', 'tiles')
+  const [storedView, setView] = useStored<View>('xora.view', 'tiles')
+  const view: View = VIEWS[storedView] ? storedView : 'tiles'
   const [details, setDetails] = useStored('xora.details', true)
+  const [askRecycle] = useStored('xora.confirmRecycle', true)
+  const searchBox = useRef<HTMLInputElement>(null)
   const [drop2, setDrop2] = useState<{ x: number; y: number; items: (MenuItem | null)[] }>()
   const [picked, setPicked] = useState<Set<string>>(new Set())
   const [anchor, setAnchor] = useState<string>()
@@ -196,7 +201,7 @@ export function FilePane({ path, active, onActivate, onPath, onNewTab, onFavouri
   const recycle = async () => {
     if (!chosen.length) return
     const what = chosen.length === 1 ? chosen[0].path : `${chosen.length} items`
-    if (await confirm('Move to the Recycle Bin?', what, 'Move to Recycle Bin')) await change(() => api.recycle(chosenPaths()))
+    if (!askRecycle || await confirm('Move to the Recycle Bin?', what, 'Move to Recycle Bin')) await change(() => api.recycle(chosenPaths()))
   }
   const copy = (cut: boolean) => {
     if (!chosen.length) return
@@ -215,14 +220,38 @@ export function FilePane({ path, active, onActivate, onPath, onNewTab, onFavouri
   })
   const compress = () => change(() => api.compress(chosenPaths(), path), 'Zip created')
 
+  const copyPaths = () => run(() => navigator.clipboard.writeText((chosen.length ? chosenPaths() : [path]).join('\r\n')), 'Path copied')
+
+  // These work wherever the focus is, not only in the file list.
+  useEffect(() => {
+    if (!focused) return
+    const anywhere = (e: globalThis.KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return
+      const key = e.key.toLowerCase()
+      const ctrl = e.ctrlKey || e.metaKey
+      if (key === 'f3' || (ctrl && key === 'f')) searchBox.current?.select()
+      else if (key === 'f4' || (ctrl && key === 'l') || (e.altKey && key === 'd')) setAddress(path)
+      else if (key === 'f5') filesChanged()
+      else if (e.altKey && key === 'arrowleft') step('back')
+      else if (e.altKey && key === 'arrowright') step('forward')
+      else if (e.altKey && key === 'arrowup') up?.()
+      else return
+      e.preventDefault()
+    }
+    window.addEventListener('keydown', anywhere)
+    return () => window.removeEventListener('keydown', anywhere)
+  })
+  useEffect(() => {
+    if (focused && document.activeElement === document.body) list.current?.focus({ preventScroll: true })
+  }, [focused, path])
+
   const keys = (e: KeyboardEvent) => {
     const ctrl = e.ctrlKey || e.metaKey
     const key = e.key.toLowerCase()
     const page = Math.max(1, Math.floor(size.height / rowHeight)) * columns
-    if (e.altKey && e.key === 'ArrowLeft') step('back')
-    else if (e.altKey && e.key === 'ArrowRight') step('forward')
-    else if (e.altKey && e.key === 'ArrowUp') up?.()
-    else if (e.key === 'ArrowDown') moveTo(vertical(1), e.shiftKey)
+    // Alt combinations are handled for the whole window.
+    if (e.altKey) return
+    if (e.key === 'ArrowDown') moveTo(vertical(1), e.shiftKey)
     else if (e.key === 'ArrowUp') moveTo(vertical(-1), e.shiftKey)
     else if (grid && e.key === 'ArrowRight') moveTo(index + 1, e.shiftKey)
     else if (grid && e.key === 'ArrowLeft') moveTo(index - 1, e.shiftKey)
@@ -230,14 +259,14 @@ export function FilePane({ path, active, onActivate, onPath, onNewTab, onFavouri
     else if (e.key === 'PageUp') moveTo(index - page, e.shiftKey)
     else if (e.key === 'Home') moveTo(0, e.shiftKey)
     else if (e.key === 'End') moveTo(items.length - 1, e.shiftKey)
+    else if (ctrl && e.shiftKey && key === 'c') void copyPaths()
+    else if (ctrl && key === 'd') void recycle()
     else if (ctrl && key === 'a') setPicked(new Set(order))
     else if (ctrl && key === 'c') copy(false)
     else if (ctrl && key === 'x') copy(true)
     else if (ctrl && key === 'v') void paste()
     else if (ctrl && e.shiftKey && key === 'n') create(true)
-    else if (ctrl && key === 'l') setAddress(path)
     else if (e.key === 'F2') rename()
-    else if (e.key === 'F5') filesChanged()
     else if (e.key === 'Delete') void recycle()
     else if (e.key === ' ' && current) setLooking(true)
     else if (e.key === 'Enter' && current) void open(current)
@@ -353,9 +382,15 @@ export function FilePane({ path, active, onActivate, onPath, onNewTab, onFavouri
           )}
         </div>
         <form className="flex h-9 min-w-32 flex-1 items-center gap-2 rounded-lg border border-line bg-bg/60 px-2" onSubmit={e => { e.preventDefault(); void runSearch() }}>
-          <input className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted" aria-label="Filter or search"
+          <input ref={searchBox} className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted" aria-label="Filter or search"
             placeholder={`Search ${trail.at(-1)?.label ?? ''}`} title="Typing filters this folder. Enter searches inside folders too."
-            value={query} onChange={e => { setQuery(e.target.value); setFound(undefined); top() }} />
+            value={query} onChange={e => { setQuery(e.target.value); setFound(undefined); top() }}
+            onKeyDown={e => {
+              if (e.key !== 'Escape' && e.key !== 'ArrowDown') return
+              e.preventDefault()
+              if (e.key === 'Escape') { setQuery(''); setFound(undefined) } else if (items[0]) pick(items[0].path)
+              list.current?.focus({ preventScroll: true })
+            }} />
           {searching ? <button type="button" className="text-xs text-muted" onClick={() => run(api.cancelSearch)}>Stop</button>
             : <Search size={14} className="text-muted" aria-hidden />}
         </form>

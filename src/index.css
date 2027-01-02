@@ -49,3 +49,5 @@ dialog[open].quicklook, dialog[open].palette { animation: pop .18s cubic-bezier(
 dialog.quicklook::backdrop, dialog.palette::backdrop { backdrop-filter: blur(6px); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 .palette input:focus-visible { outline: none; }
+/* The selected rows already show where the keyboard is. */
+[aria-multiselectable]:focus-visible { outline: none; }

@@ -4,6 +4,8 @@ import { StoreContext, type Store } from './lib/store'
 import type { Update } from './lib/types'
 import { Button } from './components/ui'
 import Files from './Files'
+import { useAppearance } from './lib/settings'
+import { filesChanged } from './lib/fileStore'
 
 interface Ask { title: string; body: string; action: string; resolve: (ok: boolean) => void }
 
@@ -14,17 +16,22 @@ export default function App() {
   const [busy, setBusy] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
 
+  useAppearance()
+
   useEffect(() => {
     document.documentElement.dataset.glass = ''
-    const media = window.matchMedia('(prefers-color-scheme: light)')
-    const apply = () => { document.documentElement.dataset.theme = media.matches ? 'light' : 'dark' }
-    apply()
-    media.addEventListener('change', apply)
     const ignore = (e: DragEvent) => e.preventDefault()
     window.addEventListener('dragover', ignore)
     window.addEventListener('drop', ignore)
+    // Files may have changed in another program while Xora was in the background.
+    let left = 0
+    const blur = () => { left = Date.now() }
+    const focus = () => { if (left && Date.now() - left > 2000) filesChanged(); left = 0 }
+    window.addEventListener('blur', blur)
+    window.addEventListener('focus', focus)
     return () => {
-      media.removeEventListener('change', apply)
+      window.removeEventListener('blur', blur)
+      window.removeEventListener('focus', focus)
       window.removeEventListener('dragover', ignore)
       window.removeEventListener('drop', ignore)
     }
@@ -71,11 +78,14 @@ export default function App() {
 
   return (
     <StoreContext.Provider value={{ run, confirm }}>
-      <Files extra={update
-        ? <Button variant="primary" disabled={!!busy} onClick={install}>{busy || `Install ${update.version}`}</Button>
-        : <Button variant="ghost" onClick={check}>Check for updates</Button>} />
+      <Files
+        waiting={update && <Button variant="primary" disabled={!!busy} onClick={install}>{busy || `Install ${update.version}`}</Button>}
+        updates={update
+          ? <Button variant="primary" disabled={!!busy} onClick={install}>{busy || `Install ${update.version}`}</Button>
+          : <Button onClick={check}>Check for updates</Button>} />
       {toast && (
-        <div role="status" className={`fixed right-4 bottom-4 max-w-sm rounded-lg border border-line bg-card px-4 py-3 shadow-xl ${toast.bad ? 'text-danger' : ''}`}>
+        <div role="status" popover="manual" ref={el => { if (el && !el.matches(':popover-open')) el.showPopover() }}
+          className={`fixed top-auto left-auto m-0 text-text right-4 bottom-4 max-w-sm rounded-lg border border-line bg-card px-4 py-3 shadow-xl ${toast.bad ? 'text-danger' : ''}`}>
           {toast.text}
         </div>
       )}

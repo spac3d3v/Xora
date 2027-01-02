@@ -44,6 +44,8 @@ fn render(target: &str, size: i32) -> Result<String> {
             let mut encoder = png::Encoder::new(&mut png_bytes, width, height);
             encoder.set_color(png::ColorType::Rgba);
             encoder.set_depth(png::BitDepth::Eight);
+            // The picture never leaves this PC, so speed matters more than size.
+            encoder.set_compression(png::Compression::Fast);
             let mut writer = encoder.write_header().map_err(text("No preview"))?;
             writer.write_image_data(&rgba).map_err(text("No preview"))?;
         }
